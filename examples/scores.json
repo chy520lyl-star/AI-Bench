@@ -1,0 +1,38 @@
+{
+  "ground_truth": {
+    "A": 35,
+    "B": 35
+  },
+  "reviews": {
+    "01_极光湖.html": {
+      "reasoning": 10,
+      "visual": 9,
+      "total": 19
+    },
+    "02_落日公路.html": {
+      "reasoning": 8,
+      "visual": 10,
+      "total": 18
+    },
+    "03_浮空岛.html": {
+      "reasoning": 9,
+      "visual": 8,
+      "total": 17
+    },
+    "04_锦鲤池.html": {
+      "reasoning": 8,
+      "visual": 8,
+      "total": 16
+    },
+    "06_远山.html": {
+      "reasoning": 9,
+      "visual": 9,
+      "total": 18
+    },
+    "05_星环.html": {
+      "reasoning": 9,
+      "visual": 9,
+      "total": 18
+    }
+  }
+}

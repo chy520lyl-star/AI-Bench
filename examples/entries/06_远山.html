@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>远山 · 松间朝日</title>
+<script type="application/json" id="bench-meta">
+{"channel":"xAI","model":"Grok 4.1","answer_A":35,"answer_B":35,"allocation":[15,12,8]}
+</script>
+<style>
+*{margin:0}body{background:#f3ead2;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+</style>
+</head>
+<body>
+<canvas aria-label="松枝下的朱红鸟居，远山映着红日，雾中群鹤飞过"></canvas>
+<script>
+const view=document.querySelector("canvas"),screenCtx=view.getContext("2d");
+const {sin,cos,PI,abs}=Math, ink="#182f3d", paper="#f7efdb", layers=[];
+let seed=106, c, dx=0,dy=0,x=0,y=0;
+function rand(){return(seed=seed*16807%2147483647)/2147483647}
+function between(a,b){return a+rand()*(b-a)}
+function layer(depth){
+  const sheet=document.createElement("canvas");
+  sheet.width=2100;sheet.height=1200;
+  c=sheet.getContext("2d");c.scale(1.5,1.5);c.translate(60,40);
+  layers.push({sheet,depth});
+}
+function fill(col){c.fillStyle=col;c.fill()}
+function path(col,d){c.fillStyle=col;c.fill(new Path2D(d))}
+function line(col,width,...pts){
+  c.beginPath();for(let i=0;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);
+  c.strokeStyle=col;c.lineWidth=width;c.stroke();
+}
+function oval(col,a,b,w,h=w,tilt=0){
+  c.beginPath();c.ellipse(a,b,w,h,tilt,0,PI*2);fill(col);
+}
+function wash(top,bottom,...stops){
+  const g=c.createLinearGradient(0,top,0,bottom);
+  stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));return g;
+}
+function mist(a,b,w,opacity){
+  c.save();c.translate(a,b);c.scale(w,1);
+  for(let i=0;i<22;i++){
+    c.globalAlpha=opacity*rand();
+    oval(paper,between(-.72,.72),between(-11,11),between(.25,.7),between(.5,4));
+  }
+  c.restore();
+}
+layer(0);
+c.fillStyle=wash(0,550,"#e5d8bc","#f7eed8","#fae9ca");c.fillRect(-60,-40,1400,800);
+layer(.02);
+oval(wash(52,348,"#c43226","#e24a2d","#f6894e"),869,213,155);
+for(let i=0;i<470;i++) {
+  let a=between(-20,1300),b=between(-20,368);
+  oval("#fef7dd0e",a,b,rand()*86,rand()*2.5);
+}
+mist(675,197,207,.24);mist(1030,130,163,.29);mist(907,281,250,.35);
+mist(408,98,142,.29);mist(1100,204,122,.44);
+
+// Uneven ridge profiles with small, layered washes below each crest.
+function ridge(base,shade,rough,trees=0,rock=0){
+  const h=[];
+  const phases=Array.from({length:8},()=>rand()*6.28);
+  for(let a=-60;a<=1340;++a){
+    let b=base(a);
+    for(let j=0;j<8;j++)b+=rough*sin(a*.013*2.24**j+phases[j])*.64**j;
+    h.push(b);
+  }
+  c.save();c.beginPath();c.moveTo(-60,780);
+  h.forEach((b,i)=>c.lineTo(i-60,b));c.lineTo(1340,780);fill(shade);c.clip();
+  for(let i=0;i<1650;i++){
+    const k=rand()*1400|0, a=k-60, b=h[k]+rand()**3*125, w=between(1,18);
+    oval(i%2?"#fffcdf14":"#0f24430c",a,b,w,rand()*w*.42,sin(a*.05)*.64);
+  }
+  if(rock)for(let i=0;i<280;i++){
+    let k=rand()*1400|0, a=k-60,b=h[k]+rand()*16;
+    let length=between(12,120),slope=sin(a*.019)*.65-.42;
+    c.beginPath();c.moveTo(a,b);c.lineTo(a+rand()*18,b+rand()*8);
+    for(let j=1;j<=12;j++)c.lineTo(a+length*j/12*slope+rand()*8,b+length*j/12);
+    fill(i%3?"#efdaac17":"#071c343d");
+  }
+  c.restore();
+  if(trees)for(let k=0;k<1400;k+=1+rand()*trees*.11){
+    const a=k-60, b=h[k|0]+2, s=trees*rand()*(.6+.4*sin(a*.04));
+    c.beginPath();c.moveTo(a,b-s);
+    for(const d of [1,-1]){
+      c.moveTo(a,b-s);for(let j=1;j<=8;j++){
+        const w=d*s*j*.024;
+        c.lineTo(a+w,b-s+s*j/7);c.lineTo(a+w*.36,b-s+s*j/7);
+      }
+      c.lineTo(a,b+s*.17);
+    }
+    fill(shade);
+  }
+}
+layer(.12);
+ridge(a=>294+51*sin(.011*a)+20*sin(.028*a),wash(207,410,"#b6b8b0","#f4e6c8"),13);
+// A snowcap and the fluted sides of the volcano.
+const fuji=a=>168+Math.max(0,abs(a-529)-38)*.84/(1+abs(a-529)*.00155);
+ridge(fuji,wash(160,420,"#344c66","#6b8ca0","#ece1c7"),3);
+for(let i=0;i<320;i++){
+  const a=between(425,662),b=fuji(a)+between(0,8),k=(a-530)/100,s=rand()**2*122;
+  line("#17395830",rand()*5,a,b,a+k*s*.4,b+s*.5,a+k*s,b+s*.8);
+}
+path("#fbefd5","M407 232L461 195L471 190L482 176L495 167L504 171L522 166L542 170L556 165L572 169L594 188L619 204L645 224L604 205L613 220L579 194L584 210L574 206L587 240L555 193L551 213L541 191L538 217L527 189L515 218L515 195L489 246L502 191L461 232L478 205Z");
+for(let i=0;i<85;i++){
+  let a=between(444,629),b=fuji(a)+between(7,21),s=rand()**3*73;
+  line("#ffefd595",rand()*2.4,a,b,a+(a-522)*s*.012,b+s);
+}
+mist(300,253,186,.39);mist(710,323,345,.29);mist(521,364,217,.26);
+layer(.23);
+ridge(a=>372+39*sin(a*.01+.3)+16*sin(a*.019),wash(291,475,"#688698","#ede5cb"),18,13);
+ridge(a=>376+48*sin(a*.008-3)-.00019*(a-640)**2,wash(211,500,"#34526b","#f7e9d1"),18,15);
+mist(440,411,382,.34);mist(867,432,352,.43);
+layer(.36);
+ridge(a=>471-.00045*(a-720)**2+18*sin(a*.014),wash(290,524,"#1d4058","#7893a0","#f9ecd4"),16,27);
+mist(720,474,428,.29);mist(155,412,133,.31);mist(1170,391,228,.45);
+
+// The lake.
+c.fillStyle=wash(492,745,"#f9ecd400","#f2dfc1","#93aaa8","#44768a");
+c.fillRect(-60,492,1400,270);
+for(let i=0;i<1200;i++){
+  let a=rand()*1320,b=514+rand()**1.45*270;
+  const sun=abs(a-869)<rand()*155;
+  oval(sun?i%2?"#ffebbb90":"#f482484d":i%3?"#27517727":"#fef4d58c",a,b,rand()*50,between(.2,1));
+}
+c.save();c.translate(-78,-10);
+path(ink,"M731 579Q753 584 801 577L790 585H749Z M756 581L759 561L762 561L764 581Z");
+oval(ink,760,559,3);line(ink,1,756,569,731,586);
+path("#b0432d","M774 574V534Q752 554 761 574Z");line(ink,1,774,530,774,580);
+for(let i=0;i<18;i++)oval("#8d453352",762+rand()*20,586+rand()*19,rand()*14,.6);
+c.restore();
+
+// Branching pines with clusters of needles.
+function pine(a,b,s,mirror=1) {
+  c.save();c.translate(a,b);c.scale(s*mirror,s);
+  path("#202f36","M-20 12Q-2 -39 -10 -62L8 -117L-9 -170L22 -199L6 -170L18 -119Q7 -79 6 -57L15 0Z");
+  line("#aa855e",2,-12,4,-3,-53,13,-115,1,-162);
+  for(let i=0;i<11;i++){
+    const d=i%2?1:-1,v=-66-i*12,w=d*(115-i*6)*between(.57,1.24);
+    line(ink,4,0,v+5,w*.44,v-19,w*.88,v-22,w,v-31);
+    line(ink,2,w*.44,v-19,w*.7,v-46);
+    for(let n=0;n<5;n++){
+      const u=w*(.55+.18*n),t=v-30-between(0,19);
+      oval("#1c3638",u,t,26,10);
+      for(let j=0;j<105;j++){
+        const ang=rand()*PI,r=rand()**.5,ox=cos(ang)*r*36,oy=-sin(ang)*r*19;
+        line(j%8===0?"#74816a":j%5===0?"#435951":"#172e37",between(.6,2),
+          u+ox*.66,t+oy*.54+5,u+ox,t+oy+between(-4,3));
+      }
+    }
+  }
+  c.restore();
+}
+layer(.56);
+ridge(a=>653-.0012*(a-606)**2+sin(a*.013)*29,wash(352,633,"#1f425c","#6a8790","#b9bfb2"),9,25);
+pine(1067,547,.51);pine(1160,488,.53,-1);pine(1248,398,.69);
+
+layer(.76);
+// A cinnabar torii and its braided shimenawa.
+c.save();c.translate(376,570);
+for(let d of [-1,1]){
+  c.save();c.scale(d,1);
+  path("#812d24","M93 9L83 -236H111L128 9Z");
+  path("#cf3e22","M94 9L84 -219H104L118 9Z");
+  path("#f98042","M94 7L84 -221H88L99 7Z");
+  path(ink,"M91 -37L126 -39L132 -2L90 3Z M79 -216L116 -218L118 -233H77Z M87 -14H132V15H87Z");
+  path("#34485a","M80 8H140L144 40H75Z");
+  c.restore();
+}
+path("#9a2922","M-142 -184H142V-164H-142Z M-10 -221H10V-182H-10Z");
+path("#e04d26","M-143 -185H140V-169H-143Z M-8 -222H4V-183H-8Z");
+line("#f9904e",2,-140,-184,139,-184);
+path("#982419","M-162 -254Q0 -228 162 -254L144 -226Q0 -211 -144 -226Z");
+path("#dc4624","M-162 -258Q0 -233 162 -258L146 -233Q0 -213 -146 -233Z");
+path(ink,"M-184 -276Q-97 -246 0 -254Q97 -246 184 -276L167 -253Q0 -224 -167 -253Z");
+path("#516365","M-186 -277Q0 -235 186 -277L180 -271Q0 -234 -180 -271Z");
+for(let i=-80;i<=80;i+=2){
+  let v=-141-i*i*.0033;
+  line(i%4?"#88612f":"#d79d56",2.8,i-2,v+2,i+2,v-2);
+  if(i%32===0)c.fillStyle=paper,c.fill(new Path2D("M"+i+" "+v+"l6 0 -3 9 4 0 -7 12 1 -8 -5 -1Z"));
+}
+c.restore();
+ridge(a=>557+.00051*(a-300)**2+sin(a*.019)*10,wash(490,760,"#375665","#16293a"),10,9,1);
+pine(86,573,.94,-1);pine(554,605,.32);pine(45,563,1.17);
+layer(1);
+ridge(a=>784-.0012*(a-667)**2+sin(a*.014)*16,"#1b3442",13,14,1);
+pine(1186,522,1.2,-1);pine(1038,640,.76);pine(1315,489,1.65);
+pine(-68,485,1.77);pine(83,653,.87);pine(987,727,.57);
+
+// Fibres in the warm paper and fine scattered pigment.
+layer(0);
+const grain=c.createImageData(2100,1200);
+for(let i=0;i<grain.data.length;i+=4){
+  grain.data[i]=grain.data[i+1]=grain.data[i+2]=rand()>.51?255:8;
+  grain.data[i+3]=rand()**2*40;
+}
+c.putImageData(grain,0,0);
+for(let i=0;i<12000;i++){
+  const a=rand()*1320,b=rand()*760;
+  oval(i%3?"#ffffe021":"#47392619",a,b,rand()*6,rand()*.5,rand()*PI);
+}
+
+function crane(a,b,s,phase) {
+  const g=screenCtx;
+  g.save();g.translate(a,b);g.scale(s,s);g.rotate(-.15);
+  g.fillStyle=ink;
+  g.fill(new Path2D("M-40 1L-12 -1Q-6 -5 4 -2L17 -4Q24 -8 26 -5L36 -3L25 -3L20 -3L10 0L-3 4L-15 2Z"));
+  g.scale(1,Math.sin(phase)*.72+.39);
+  g.fill(new Path2D("M1 2Q-8 -12 -24 -15L-33 -22L-19 -21Q0 -18 4 0L9 -21L32 -32L28 -24L15 -17L5 1Z"));
+  g.restore();
+}
+function resize(){
+  const d=Math.min(2,devicePixelRatio);
+  view.width=innerWidth*d;view.height=innerHeight*d;
+}
+function frame(ms){
+  const g=screenCtx,t=ms*.001;
+  x+=(dx-x)*.04;y+=(dy-y)*.04;
+  const w=view.width,h=view.height,k=Math.max(w/1280,Math.min(w/755,h/720));
+  const tall=Math.max(0,(h/k-720)*.5),narrow=Math.max(0,(1280-w/k)/525);
+  g.setTransform(k,0,0,k,(w-1280*k)*.5,(h-720*k)*.5);
+  if(tall){
+    g.fillStyle="#e5d8bc";g.fillRect(0,-tall,1280,tall);
+    g.fillStyle="#152a39";g.fillRect(0,710,1280,tall+10);
+  }
+  for(const {sheet,depth} of layers){
+    const shift=depth===.02?-68*narrow:depth===.76?66*narrow:0;
+    if(depth===0 && sheet===layers.at(-1).sheet)g.drawImage(sheet,-60,-40-tall,1400,800+2*tall);
+    else {
+      const rise=depth===.02?tall*.42:depth===.12?tall*.12:0;
+      const left=-60+(x*34+7*sin(.3*t))*depth+shift,top=-40+(y*20+3*cos(.22*t))*depth-rise;
+      g.drawImage(sheet,left,top,1400,800);
+      if(tall && depth===1){
+        const fog=g.createLinearGradient(0,640,0,740);
+        fog.addColorStop(0,"#152a3900");fog.addColorStop(1,"#152a39");
+        g.fillStyle=fog;g.fillRect(0,640,1280,tall+120);
+      }
+    }
+  }
+  for(let i=0;i<6;i++){
+    let u=(608+t*18-i*39)%1600-160;
+    crane(u,99+30*sin(u*.008)+i%3*21-tall*.55,.66-.065*i,t*2.4+i);
+  }
+  requestAnimationFrame(frame);
+}
+addEventListener("pointermove",e=>{dx=.5-e.clientX/innerWidth;dy=.5-e.clientY/innerHeight});
+addEventListener("resize",resize);resize();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

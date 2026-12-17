@@ -221,3 +221,19 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# AI Bench — local configuration and private evaluation data.
+# Anchor these paths so the sample collection under examples/ stays in Git.
+/providers.json
+/tasks.json
+/题目覆盖.txt
+/scores.json
+/entries/
+/previews/
+/runs/
+/AI_Bench_*.csv
+.bench-*
+.scores-*
+*.lnk
+.env.*
+!.env.example

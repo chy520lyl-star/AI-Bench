@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星环 · 拖动改变视角</title>
+<script id="bench-meta" type="application/json">
+{"channel":"DeepSeek","model":"DeepSeek V3.2","answer_A":35,"answer_B":35,"allocation":[15,12,8]}
+</script>
+<style>
+*{margin:0}canvas{display:block;width:100vw;height:100vh;background:#0d0823;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+</style>
+<canvas aria-label="星环行星，拖动改变视角"></canvas>
+<script>
+const canvas=document.querySelector('canvas'),c=canvas.getContext('2d');
+const {sin,cos,PI,hypot,abs,sqrt,pow,floor,min,max}=Math,TAU=2*PI;
+let seed=75,w,h,scale,time,angle=-.36,tilt=.223,drag;
+function random(){return (seed=seed*16807%2147483647)/2147483647}
+function circle(x,y,r,color){
+  c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=color;c.fill()
+}
+function glow(x,y,r,color){
+  const g=c.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00');circle(x,y,r,g)
+}
+function flare(x,y,r){
+  c.save();c.translate(x,y);c.globalCompositeOperation='lighter';
+  glow(0,0,r*5,'#ee8afb2b');glow(0,0,r*1.8,'#ffb78588');circle(0,0,r*.28,'#fffdee');
+  c.scale(.1,1);glow(0,0,r*2,'#ffccfece');c.scale(38,.038);glow(0,0,r,'#ffdafff3');c.restore()
+}
+const table=Float32Array.from({length:65536},random);
+function noise(x,y){
+  const i=floor(x),j=floor(y),k=i+(j<<8);
+  let a=x-i,b=y-j;a*=a*(3-2*a);b*=b*(3-2*b);
+  return (table[k&65535]*(1-a)+table[k+1&65535]*a)*(1-b)+
+         (table[k+256&65535]*(1-a)+table[k+257&65535]*a)*b
+}
+function fbm(x,y,n=6){
+  let z=0,f=.55;
+  for(let k=0;k<n;k++){z+=f*noise(x,y);x=x*2.15+44;y=y*2.16+74;f*=.52}
+  return z
+}
+// Cache the turbulent clouds and the sphere in separate canvases.
+function texture(width,height,paint){
+  const tile=document.createElement('canvas');tile.width=width;tile.height=height;
+  const ctx=tile.getContext('2d'),img=ctx.createImageData(width,height);
+  for(let j=0;j<height;j++)for(let i=0;i<width;i++){
+    const rgb=paint(2*i/width-1,2*j/height-1),p=4*(j*width+i);
+    if(rgb){img.data[p]=rgb[0];img.data[p+1]=rgb[1];img.data[p+2]=rgb[2];img.data[p+3]=255}
+  }
+  ctx.putImageData(img,0,0);return tile
+}
+const sky=texture(880,510,(x,y)=>{
+  const base=fbm(3*x,3*y,4),dist=y+.37*x-.23*sin(5*x+2*y)+.56*(base-.64);
+  const cloud=fbm(4*x+base,3*y-base,7),v=pow(cloud,3.5)*Math.exp(-3*dist*dist);
+  const mist=pow(max(0,base-.32),2)*max(0,1-abs(dist))*.68;
+  const dust=random()*4;
+  return [6+200*v+123*mist+dust,6+60*v+105*mist+dust,24+242*v+270*mist+dust+base*12]
+});
+const gas=texture(850,850,(x,y)=>{
+  const rr=x*x+y*y;
+  if(rr>1)return;
+  const z=sqrt(1-rr),lat=y-.21*z;
+  const eddies=fbm(x*4,lat*9),row=lat+.024*eddies+.0045*sin(x*13+5*eddies);
+  const bands=fbm(.86*x,13*row,6),stripes=.6*noise(3*x,132*row)+.4*noise(x,235*row);
+  const swirl=.74+.34*(stripes-.5)+.78*(bands-.45)+.065*sin(25*row)+random()*.04;
+  const sun=max(0,-.48*x-.78*y-.42*z),day=pow(sun,.62)*swirl;
+  const rim=pow(1-z,3.35),air=pow(1-z,1.35)*(.72-.34*y);
+  const ice=max(0,-x*.25-y*.84),rose=max(0,sin(14*row)+.1);
+  return [12+day*(149+48*rose+41*ice)+rim*156+air*45,
+          7+day*(92+65*ice+58*ice*ice)+rim*164+air*32,
+          39+day*(211+46*ice)+rim*255+air*129+swirl*9]
+});
+function moon(x,y,r){
+  c.save();c.translate(x,y);c.scale(r,r);
+  const g=c.createRadialGradient(-.85,-.74,.07,-.41,-.6,1.36);
+  ['#ffecda','#dbaff8','#7146ad','#22113e','#0e0824'].forEach((v,i)=>g.addColorStop(i/4,v));
+  circle(0,0,1,g);c.clip();
+  for(let i=0;i<170;i++){
+    const x=random()*2-1,y=random()*2-1,r=random()**5*.13+.005;
+    circle(x,y,r,'#dfbafa20');circle(x-.01,y-.02,r,'#1e0a323c')
+  }
+  c.restore()
+}
+function rings(front,b){
+  const from=front?0:PI,to=front?PI:TAU;seed=902;
+  c.save();c.scale(1,b);
+  const g=c.createLinearGradient(-550,0,550,0);
+  ['#ae90ff','#ffdbda','#b2baff','#cb90fe','#ffeee2'].forEach((v,i)=>g.addColorStop(i/4,v));
+  function band(r,thick,alpha,color=g){
+    c.beginPath();c.arc(0,0,r,from,to);c.lineWidth=thick;
+    c.strokeStyle=color;c.globalAlpha=alpha;c.stroke()
+  }
+  band(405,185,.12);band(386,106,.19);band(377,56,.35);band(428,31,.46);
+  for(let i=0;i<140;i++){
+    const r=296+i*1.75;
+    if(r>406&&r<415||r>457&&r<475)continue;
+    const edge=max(.04,1-abs(r-402)/120);
+    band(r,.7+random()*3.7,(.13+random()*.83)*edge,i%5?g:'#674e9b')
+  }
+  for(const r of [292,336,406,418,450,495,536,562])band(r,1.75,.87);
+  c.restore();
+  for(let i=0;i<750;i++){
+    const r=291+random()*286,a=from+(random()*PI+time*42/r)%PI;
+    const x=cos(a)*r,y=sin(a)*r*b+(random()-.5)*9;
+    circle(x,y,.4+random()**5*1.44,i%3?'#ffe8ff93':'#ead8fb59');
+    if(i%156===0)flare(x,y,3.8)
+  }
+}
+function resize(){
+  const d=min(devicePixelRatio,2);
+  canvas.width=innerWidth*d;canvas.height=innerHeight*d;
+  scale=min(innerWidth/980,innerHeight/720);
+  w=innerWidth/scale;h=innerHeight/scale;
+  c.setTransform(d*scale,0,0,d*scale,d*innerWidth/2,d*innerHeight/2)
+}
+resize();onresize=resize;
+canvas.onpointerdown=e=>{
+  canvas.setPointerCapture(e.pointerId);
+  drag={x:e.clientX,y:e.clientY,angle,tilt}
+};
+canvas.onpointermove=e=>{
+  if(!drag)return;
+  angle=drag.angle+(e.clientX-drag.x)*3/innerWidth;
+  tilt=min(.64,max(.07,drag.tilt+(e.clientY-drag.y)/innerHeight))
+};
+canvas.onlostpointercapture=()=>drag=null;
+function scene(now){
+  time=now/1000;seed=467;
+  const b=tilt+sin(time*.34)*.012;
+  c.drawImage(sky,-w*.5,-h*.5,w,h);
+  for(let i=0;i<1460;i++){
+    const x=w*(random()-.5),y=h*(random()-.5);
+    const r=random()**5*1.38+.23;
+    c.globalAlpha=.6+.39*sin(i+time);
+    if(i%139===0)flare(x,y,r*6+2);
+    else circle(x,y,r,i%5?'#fbf8ff':'#a4b8ff')
+  }
+  c.globalAlpha=1;
+  moon(-.33*w+sin(time*.14)*10,-.28*h,31);
+  c.save();c.rotate(angle+.025*sin(time*.18));
+  glow(-70,-103,399,'#a258fbec');glow(-134,-158,225,'#ee87f983');
+  rings(false,b);
+  c.drawImage(gas,-231,-231,462,462);
+  c.save();c.beginPath();c.arc(0,0,231,0,TAU);c.clip();
+  c.beginPath();c.ellipse(0,0,368,b*368,0,0,PI);
+  c.lineWidth=148*b;c.strokeStyle='#08011969';c.stroke();c.restore();
+  rings(true,b);
+  flare(-94,-211,25);
+  for(let i=0;i<40;i++){
+    const a=random()*TAU+time*.021,r=503+random()*180;
+    moon(cos(a)*r,sin(a)*r*b,random()**4*8+1)
+  }
+  c.restore();
+  moon(.29*w+18*cos(.14*time),.309*h+10*sin(.17*time),57);
+  flare(w*.285,-h*.369,7);
+  requestAnimationFrame(scene)
+}
+requestAnimationFrame(scene)
+</script>
+</html>

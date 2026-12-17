@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>AI Bench · 模型评测台</title>
+  <link rel="icon" href="bench-mint.ico">
+  <link rel="stylesheet" href="bench.css">
+  <script src="bench.js" defer></script>
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="layers" viewBox="0 0 40 40">
+    <path fill="#12695e" d="m18 18 2-1 17 9q3 2 0 4l-15 8q-2 1-4 0L3 30q-3-2 0-4Z"/>
+    <path fill="#0aa587" d="m18 10 2-1 17 9q3 2 0 4l-15 8q-2 1-4 0L3 22q-3-2 0-4Z"/>
+    <path fill="#42d6ab" d="M18 2q2-1 4 0l15 8q3 2 0 4l-15 8q-2 1-4 0L3 14q-3-2 0-4Z"/>
+    <path fill="#fff" d="m19 7 1-.6 1 .6 2 3 5 1.5 1 .5-1 .5-5 1.5-2 3-1 .6-1-.6-2-3-5-1.5-1-.5 1-.5 5-1.5Z"/>
+  </symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="sync" viewBox="0 0 24 24"><path d="M7 18.5H6a5.5 5.5 0 0 1-.7-10.94A7.6 7.6 0 0 1 19.6 10a4.4 4.4 0 0 1-1.2 8.5H17M9 16l2 2 4-5"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M20.9 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6q-5-3-10-1v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.2"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="sort" viewBox="0 0 24 24"><path d="M3 5h12M3 11h8m-8 6h4M17 9v12m-4-4 4 4 4-4"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></symbol>
+  <symbol id="rows" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.8M3 12h.8M3 19h.8"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M15 4h5v5m0-5-6 6M4 15v5h5m-5 0 6-6"/></symbol>
+  <symbol id="tools" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M10.77 2.49a1.37 1.37 0 0 1 2.46 0l2.58 5.26 5.82.85a1.37 1.37 0 0 1 .76 2.33l-4.21 4.1 1 5.8a1.37 1.37 0 0 1-1.99 1.44L12 19.53l-5.19 2.74a1.37 1.37 0 0 1-1.99-1.44l1-5.8-4.21-4.1a1.37 1.37 0 0 1 .76-2.33l5.82-.85Z"/></symbol>
+  <symbol id="trophy" viewBox="0 0 24 24"><path d="M6 4h12v5c0 5-3 7-6 7s-6-2-6-7ZM6 6H2v1c0 4 3 5 5 5m11-6h4v1c0 4-3 5-5 5m-5 4v4m-4 1h8"/></symbol>
+  <symbol id="flask" viewBox="0 0 24 24"><path d="M8 3h8M10 3v6L4 18q-1.5 3 2 3h12q3.5 0 2-3l-6-9V3M7 14h10"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="refresh" viewBox="0 0 24 24"><path d="M21 5v5h-5m5 0a9 9 0 1 0-1.6 7"/></symbol>
+  <symbol id="power" viewBox="0 0 24 24"><path d="M12 2v10M6.25 5.6A9 9 0 1 0 17.75 5.6"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9q0 2-2 2H4q-2 0-2-2ZM2 11h20"/></symbol>
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+  <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5m-9 5v10"/></symbol>
+</svg>
+<header>
+ <div class="container top">
+  <div class="brand"><svg aria-hidden="true"><use href="#layers"/></svg>AI Bench</div>
+  <span class="subbrand">模型评测台</span>
+  <div class="actions">
+   <span class="state" role="status"></span>
+   <button class="bare square" data-do="guide" title="使用说明" aria-label="使用说明"><i data-icon="book"></i></button>
+   <button class="bare square" id="theme" title="深色模式" aria-label="深色模式"><i data-icon="moon"></i></button>
+   <button class="btn automated" data-do="automation"><i data-icon="flask"></i>自动测评</button>
+   <button class="btn export" data-do="export" title="导出完整综合榜"><i data-icon="download"></i>导出 CSV</button>
+   <button class="btn primary" data-do="add"><i data-icon="plus"></i>添加作品</button>
+  </div>
+ </div>
+</header>
+<main class="container">
+ <div class="headline">
+  <h1>作品榜单</h1>
+  <button class="mode" data-do="switch" hidden></button>
+  <button class="today-pill" data-do="daily" hidden>今日作品 <span></span></button>
+  <div id="dailySummary" hidden><span>自动生成的作品仅保留到当天结束。请及时导出评分。</span><button class="link" data-do="automation" data-start="today">查看测试记录</button></div>
+  <div class="progress"><label for="progress">评测进度</label><progress max="1" value="0" id="progress"></progress><span><b id="finished">0</b> / <span id="count">0</span></span></div>
+ </div>
+ <div class="toolbar">
+   <div id="filters" role="group" aria-label="评测状态">
+     <button data-filter="all" aria-pressed="true">全部作品 <span></span></button>
+     <button data-filter="todo" aria-pressed="false">待评分 <span></span></button>
+     <button data-filter="done" aria-pressed="false">已完成 <span></span></button>
+   </div>
+   <div class="choices">
+    <label class="field search"><i data-icon="search"></i><input type="search" aria-label="搜索渠道或模型名" placeholder="搜索渠道或模型名" autocomplete="off"></label>
+    <label class="field sorting"><i data-icon="sort"></i><select aria-label="排序方式">
+      <option value="total">综合排名</option><option value="reasoning">按推理分</option><option value="visual">按画面分</option><option value="mtime">按提交时间</option>
+    </select><i data-icon="down"></i></label>
+    <div class="view field"><button class="square" data-view="grid" title="卡片视图" aria-label="卡片视图" aria-pressed="true"><i data-icon="grid"></i></button>
+      <button class="square" data-view="list" title="列表视图" aria-label="列表视图" aria-pressed="false"><i data-icon="rows"></i></button>
+    </div>
+   </div>
+ </div>
+ <section id="board" aria-label="作品列表"></section>
+ <section id="message" class="empty" hidden></section>
+ <p id="demoNote" hidden>示例中的模型、作答与评分仅供体验。添加作品后将切换到正式榜单。</p>
+ <noscript>请启用 JavaScript 后使用评测台。</noscript>
+</main>
+<div class="floating">
+ <button data-do="retry" class="btn danger" hidden>重试保存</button>
+ <button data-do="tools" class="btn dark"><i data-icon="tools"></i>工具</button>
+</div>
+<dialog id="toolsPanel" aria-labelledby="toolsTitle">
+ <div class="dialogbar"><h2 id="toolsTitle"><i data-icon="tools"></i>评测工具</h2><button class="bare square" data-do="close" aria-label="关闭"><i data-icon="close"></i></button></div>
+ <div class="toolbody">
+  <div class="context"><strong class="collection"></strong><span class="state"></span></div>
+  <label class="field search"><i data-icon="search"></i><input type="search" aria-label="搜索作品" placeholder="搜索渠道或模型名" autocomplete="off"></label>
+  <label class="field sorting"><i data-icon="sort"></i><select aria-label="工具排序方式"></select><i data-icon="down"></i></label>
+  <small id="summary"></small>
+  <div class="split"><button class="btn" data-do="refresh"><i data-icon="refresh"></i>刷新作品</button><button class="btn" data-do="export"><i data-icon="download"></i>导出 CSV</button></div>
+  <form id="truth">
+   <h3>标准答案设置</h3>
+   <p>仅用于导出时判定 A、B 正误，不影响星级。</p>
+   <div class="split"><label>答案 A<input class="field" id="A" required type="number" step="any"></label><label>答案 B<input class="field" id="B" required type="number" step="any"></label></div>
+   <button class="btn primary" type="submit">保存标准答案</button>
+  </form>
+  <button class="link" data-do="switch"></button>
+  <button class="link" data-do="daily"><i data-icon="refresh"></i>查看今日作品</button>
+  <button class="link" data-do="automation"><i data-icon="sync"></i>供应商与自动测评</button>
+  <button class="link" data-do="guide"><i data-icon="book"></i>使用说明与元数据示例</button>
+  <div class="stop"><button class="link danger" data-do="stop"><i data-icon="power"></i>停止服务</button></div>
+ </div>
+</dialog>
+<dialog id="automation" aria-labelledby="automationTitle" class="wide-dialog">
+ <div class="dialogbar"><h2 id="automationTitle"><i data-icon="sync"></i>供应商与自动测评</h2><button data-do="close" class="bare square" aria-label="关闭"><i data-icon="close"></i></button></div>
+ <div class="automation-tabs" role="tablist" aria-label="自动测评设置">
+   <button role="tab" data-atab="providers" aria-selected="true">供应商</button>
+   <button role="tab" data-atab="question" aria-selected="false">测试题</button>
+   <button role="tab" data-atab="tasks" aria-selected="false">测试任务</button>
+   <button role="tab" data-atab="today" aria-selected="false">今日记录</button>
+ </div>
+ <section id="taskCompletion" class="task-completion" hidden>
+   <span class="completion-icon" aria-hidden="true"></span>
+   <div class="completion-content" role="status" aria-live="polite" aria-atomic="true">
+    <h2 class="completion-title"></h2>
+    <p class="completion-summary"></p>
+   </div>
+   <button class="btn" data-do="completionResults">查看记录</button>
+   <button class="square" data-do="dismissCompletion" aria-label="收起任务提示" title="收起任务提示"><i data-icon="close"></i></button>
+ </section>
+ <div class="automation-body">
+  <div id="automationError" role="alert" hidden></div>
+  <section class="automation-panel" id="providerPanel" data-panel="providers">
+   <div class="context"><h3>模型供应商</h3><button class="btn" data-op="newProvider"><i data-icon="plus"></i>添加供应商</button></div>
+   <div id="providersList" class="item-list"></div>
+   <form id="providerForm" autocomplete="off" hidden>
+    <h3>添加供应商</h3>
+    <div class="split">
+     <label>供应商名称<input class="field" name="name" placeholder="自定义名称" required maxlength="100"></label>
+     <label>接口协议<select class="field" name="protocol"><option value="chat">Chat Completions</option><option value="responses">Responses</option></select></label>
+    </div>
+    <label>完整 API 地址<input class="field" name="api_url" type="url" placeholder="https://example.com/v1/chat/completions" required></label>
+    <label>API Key<input class="field" name="api_key" type="password" autocomplete="new-password" placeholder="输入 API Key" required></label>
+    <div class="models-editor">
+     <div class="context">
+      <label for="providerModels">模型 ID</label>
+      <div class="op-buttons model-actions">
+       <button class="btn" type="button" data-op="fetchModels"><i data-icon="refresh"></i><span>自动获取模型</span></button>
+       <button class="link" type="button" data-op="undoFetch" hidden>撤销本次获取</button>
+      </div>
+     </div>
+     <textarea class="field" id="providerModels" name="models" rows="2" placeholder="可手动输入，每行一个或用逗号分隔" required spellcheck="false" aria-describedby="modelStatus"></textarea>
+     <small id="modelStatus" role="status"></small>
+    </div>
+    <div class="split">
+     <label>超时时间（秒）<input class="field" name="timeout" type="number" min="1" max="600" required value="600"></label>
+     <label class="toggle"><input name="enabled" type="checkbox" checked>启用供应商</label>
+    </div>
+    <p>请填写供应商提供的完整请求地址。密钥保存在本机，列表和编辑页不回显已保存的密钥。</p>
+    <div class="op-buttons"><button class="btn" type="button" data-op="cancelProvider">取消</button><button class="btn primary" type="submit">保存供应商</button></div>
+   </form>
+   <div class="op-buttons"><button class="link" data-atab="question">查看测试题</button><button class="btn primary" data-atab="tasks">配置测试任务</button></div>
+  </section>
+  <section class="automation-panel" id="questionPanel" data-panel="question" hidden>
+   <div class="context"><h3>当前测试题</h3><span class="muted" id="questionSource"></span></div>
+   <p class="muted">保存后，跟随当前题目的任务会在下一次运行时使用新内容。原始文件「测试题.txt」保持不变。</p>
+   <form id="questionForm">
+    <textarea class="field" id="questionText" name="text" aria-label="测试题内容" required rows="13" spellcheck="false"></textarea>
+    <div class="op-buttons"><button type="button" class="btn" data-op="resetQuestion">恢复使用文件</button><button class="btn primary" type="submit">保存测试题</button></div>
+   </form>
+  </section>
+  <section class="automation-panel" id="taskPanel" data-panel="tasks" hidden>
+   <div class="context"><h3>测试任务</h3><button class="btn" data-op="newTask"><i data-icon="plus"></i>新建任务</button></div>
+   <p class="muted">每个任务测试一个模型。运行时会把题目发送给指定供应商，可能产生 API 费用。自动任务需要评测服务保持运行。</p>
+   <div id="tasksList" class="item-list"></div>
+   <form id="taskForm" hidden>
+    <h3>新建任务</h3>
+    <label>任务名称<input class="field" name="name" placeholder="留空使用供应商和模型名称" maxlength="100"></label>
+    <div class="split">
+     <label>供应商<select class="field" name="provider_id" required></select></label>
+     <label>模型<select class="field" name="model" required aria-describedby="taskModelStatus"></select></label>
+    </div>
+    <div class="context task-model-check">
+     <small id="taskModelStatus" role="status"></small>
+     <button class="link" type="button" data-op="checkTaskModel" title="只查询供应商的模型列表，不发送测试题">核对模型</button>
+    </div>
+    <div class="split">
+     <label>运行方式<select class="field" name="schedule"><option value="manual">手动运行</option><option value="daily">每天定时</option><option value="interval">按间隔运行</option></select></label>
+     <label hidden>每天运行时间（本机）<input class="field" name="run_at" type="time" value="09:00"></label>
+     <label hidden>间隔分钟数<input class="field" name="interval_minutes" min="1" type="number" value="60"></label>
+    </div>
+    <label class="toggle"><input name="enabled" type="checkbox" checked>启用任务</label>
+    <label class="toggle"><input name="follow" type="checkbox" checked>跟随当前测试题</label>
+    <label hidden>此任务专用题目<textarea class="field" name="prompt" rows="6" spellcheck="false"></textarea></label>
+    <div class="op-buttons">
+     <button class="btn" type="button" data-op="cancelTask">取消</button>
+     <button class="btn" type="submit">保存任务</button>
+     <button class="btn primary" type="submit" value="run">保存并运行</button>
+    </div>
+   </form>
+   <div class="op-buttons"><button class="link" data-atab="question">查看测试题</button><button class="btn" data-atab="today">查看今日记录</button><button class="btn primary" data-op="runAll" disabled>批量运行</button></div>
+  </section>
+  <section class="automation-panel" id="dailyPanel" data-panel="today" hidden>
+   <div class="context"><h3>今日作品 <span id="todayCount"></span></h3><button class="btn primary" data-do="daily">打开今日榜单</button></div>
+   <p class="muted">跨日自动清理模型生成的作品和预览缓存。手动添加的作品不参与清理。</p>
+   <div class="context"><h3>最近运行记录</h3><button class="link" data-op="refreshTasks"><i data-icon="refresh"></i>刷新</button></div>
+   <div id="runsList" class="item-list"></div>
+  </section>
+ </div>
+</dialog>
+<dialog id="pop" aria-labelledby="popTitle">
+ <div class="dialogbar"><h2 id="popTitle"></h2><button data-do="close" class="bare square" aria-label="关闭"><i data-icon="close"></i></button></div>
+ <div id="popContent"></div>
+</dialog>
+<dialog id="preview" aria-label="作品预览">
+ <div class="dialogbar">
+   <h2><i data-icon="expand"></i>作品预览</h2>
+   <div class="pager">
+     <button class="square bare" data-do="prev" aria-label="上一件"><i data-icon="down"></i></button>
+     <span></span>
+     <button class="square bare" data-do="next" aria-label="下一件"><i data-icon="down"></i></button>
+   </div>
+   <button data-do="close" class="square bare" title="关闭 (Esc)" aria-label="关闭"><i data-icon="close"></i></button>
+ </div>
+ <div class="previewbody"><div id="stage"></div><aside></aside></div>
+</dialog>
+<input type="file" multiple hidden id="files" accept=".html,text/html">
+<div id="toast" role="status" hidden></div>
+</body>
+</html>

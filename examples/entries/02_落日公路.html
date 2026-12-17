@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>落日公路</title>
+<script type="application/json" id="bench-meta">
+{"channel":"Anthropic","model":"Claude Opus 4.6","answer_A":35,"answer_B":34,"allocation":[15,12,8]}
+</script>
+<style>
+*{margin:0}
+body{background:#281436;overflow:hidden;cursor:pointer;touch-action:manipulation}
+svg{position:fixed;inset:0;width:100%;height:100%}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:soft-light;opacity:.29}
+svg{
+ --top:#d74363;--middle:#ff865c;--horizon:#ffcb72;--mist:#ffac6d;
+ --sun:#fffcdc;--ray:#fff7ad;--halo:#ffdf89;--cloud:#ffc285;
+ --far:#ef735a;--haze:#e54c4f;--bluff:#c7354e;--mesa:#9b2146;
+ --shadow:#731843;--light:#f1503f;--sand:#ed5443;--dune:#eb3f39;
+ --rock:#56163b;--thorn:#391134;--ink:#1f112b;--asphalt:#321634;
+ --lane:#ffb349;--edge:#ff8260;
+}
+.night{
+ --top:#161736;--middle:#394974;--horizon:#d18a99;--mist:#ae6582;
+ --sun:#fffce4;--ray:#d8e6ff;--halo:#706bb0;--cloud:#958dbf;
+ --far:#91618b;--haze:#745389;--bluff:#503a71;--mesa:#3c2e63;
+ --shadow:#2c254b;--light:#a45c8b;--sand:#6d4d82;--dune:#563d6d;
+ --rock:#231c42;--thorn:#1d1835;--ink:#100e24;--asphalt:#1d1b38;
+ --lane:#fff4c3;--edge:#cc8bba;
+}
+path,rect,stop,circle,g,use{transition:fill 1.4s,stop-color 1.4s,opacity 1.4s,stroke 1.4s}
+#stars,#moon{opacity:0}.night #stars,.night #moon{opacity:1}.night #sun,.night #birds{opacity:0}
+#clouds{animation:wind 26s ease-in-out infinite alternate}
+#birds{animation:glide 12s ease-in-out infinite alternate}
+@keyframes wind{to{transform:translateX(-48px)}}
+@keyframes glide{to{transform:translate(67px,-15px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" role="img" aria-label="大峡谷的落日公路，点击切换昼夜">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1">
+  <stop stop-color="var(--top)"/><stop offset=".48" stop-color="var(--middle)"/>
+  <stop offset=".85" stop-color="var(--horizon)"/><stop offset="1" stop-color="var(--mist)"/>
+ </linearGradient>
+ <radialGradient id="glow">
+  <stop stop-color="var(--halo)"/><stop offset=".5" stop-color="var(--halo)" stop-opacity=".58"/>
+  <stop offset="1" stop-color="var(--halo)" stop-opacity="0"/>
+ </radialGradient>
+ <linearGradient id="disk" x2="0" y2="1">
+  <stop stop-color="var(--sun)"/><stop offset="1" stop-color="var(--ray)"/>
+ </linearGradient>
+ <linearGradient id="land" x2="0" y2="1">
+  <stop stop-color="var(--mist)"/><stop offset=".26" stop-color="var(--sand)"/>
+  <stop offset=".6" stop-color="var(--dune)"/><stop offset="1" stop-color="var(--shadow)"/>
+ </linearGradient>
+ <linearGradient id="road" x2="0" y2="1">
+  <stop stop-color="var(--bluff)"/><stop offset=".23" stop-color="var(--shadow)"/>
+  <stop offset=".62" stop-color="var(--asphalt)"/><stop offset="1" stop-color="var(--ink)"/>
+ </linearGradient>
+ <path id="wing" d="M-23 -8Q-8 -8 0 0Q6 -7 22 -4Q8 -3 0 5Q-10 -5 -23 -8Z"/>
+ <g id="cactus">
+  <path d="M-10 0L-12 -101Q-49 -100 -50 -134L-51 -174C-51 -187 -35 -188 -35 -174L-34 -137Q-33 -121 -12 -122L-13 -226C-13 -246 12 -247 12 -226L12 -154Q34 -151 34 -172L34 -202C34 -217 52 -216 52 -202L51 -168Q49 -132 13 -133L10 0Z"/>
+  <path fill="var(--light)" opacity=".57" d="M2 -239Q13 -237 12 -225L12 -160L8 -223Q8 -235 2 -239M47 -211Q56 -206 51 -170Q50 -143 30 -137Q49 -150 47 -184M-40 -183Q-33 -180 -34 -165L-34 -139Q-35 -126 -21 -124Q-39 -122 -39 -139Z"/>
+ </g>
+ <path id="yucca" d="M0 0Q-16 -22 -48 -24Q-26 -26 -14 -18L-45 -48Q-19 -34 -8 -20L-25 -62L-7 -36L-4 -81L3 -36L28 -65L12 -30Q23 -46 49 -50L18 -21L58 -30L18 -10L43 -11L14 0Z"/>
+</defs>
+<rect width="1280" height="456" fill="url(#sky)"/>
+<ellipse cx="654" cy="312" rx="567" ry="455" fill="url(#glow)"/>
+<g id="stars" fill="var(--sun)"></g>
+<circle id="sun" cx="655" cy="291" r="182" fill="url(#disk)"/>
+<g id="moon" fill="var(--sun)">
+ <circle cx="655" cy="221" r="93"/>
+ <path fill="#d1cde6" opacity=".4" d="M604 169a15 15 0 1 1 1 0M613 184a6 6 0 1 1 1 0M692 258a17 17 0 1 1 1 0M680 284a8 8 0 1 1 1 0"/>
+</g>
+<g id="clouds" fill="var(--cloud)">
+ <path opacity=".55" d="M-8 72L203 92L136 93L242 103L405 111L375 115L489 125L86 103L-9 99ZM10 114L237 124L88 123ZM897 105L987 91L966 90L1137 62L1069 78L1356 42V73L1191 74L1117 82L1160 82Z"/>
+ <path opacity=".85" d="M-20 168L139 175L93 178L273 189L303 196L440 203L247 204L142 198L187 198L114 193L-20 191ZM180 170L329 184L260 181ZM655 280L790 271L765 269L931 255L864 255L1148 220L1328 222L1328 254L1046 264L1118 257L868 273Z"/>
+ <path opacity=".64" d="M42 304L356 298L315 301L464 302L578 308L377 309L397 312L24 320ZM391 281L535 291L438 289ZM831 185L1082 167L1009 176L1142 177L791 191ZM578 340L892 330L890 337Z"/>
+</g>
+<g id="birds" fill="var(--rock)">
+ <use href="#wing" transform="translate(393 162) rotate(13) scale(.66)"/>
+ <use href="#wing" transform="translate(449 142) rotate(-14) scale(.8)"/>
+ <use href="#wing" transform="translate(496 176) rotate(7) scale(.51)"/>
+ <use href="#wing" transform="translate(520 132) rotate(-20) scale(.36)"/>
+ <use href="#wing" transform="translate(551 158) rotate(-9) scale(.28)"/>
+</g>
+<!-- 背光的远山与砂岩台地 -->
+<path fill="var(--far)" d="M0 369L345 347L407 364L477 342L499 345L527 334L542 342L560 340L614 363L642 354L677 375L729 361L754 361L798 347L847 352L925 311L1280 312V450H0Z"/>
+<path fill="var(--haze)" d="M0 342L407 378L448 384L488 381L531 388L542 379L566 379L579 371L590 373L611 372L633 384L654 385L677 395L713 390L742 376L758 372L770 361L799 359L802 342L814 342L827 367L842 368L891 392L1280 363V461H0Z"/>
+<path fill="var(--bluff)" d="M0 356L320 322L366 331L380 326L389 304L398 304L400 295L452 296L462 300L469 339L476 346L481 341L482 308L491 309L500 358L516 363L524 373L563 396L594 407L634 411L647 420L708 411L748 412L815 379L872 363L892 324L903 325L908 316L937 317L951 341L989 363L1280 338V454H0Z"/>
+<path fill="var(--light)" d="M452 296L462 300L469 339L476 346L481 341L482 308L491 309L500 358L516 363L524 373L563 396L496 375L493 364L485 356L487 333L484 347L468 352L459 332Z"/>
+<path fill="var(--mesa)" d="M0 136L107 181L134 193L160 210L171 207L178 226L205 226L212 216L242 220L248 207L277 204L282 211L291 211L297 237L301 283L310 289L317 343L331 351L335 324L342 318L344 251L355 249L362 267L365 328L377 350L379 361L415 388L437 395L469 416L526 426L565 443H0Z"/>
+<path fill="var(--light)" d="M273 205L282 211L291 211L297 237L301 283L310 289L317 343L331 351L335 324L342 318L344 251L355 249L362 267L365 328L377 350L379 361L415 388L437 395L443 400L397 386L363 364L358 343L351 333L354 312L349 263L349 320L343 329L340 363L314 352L301 330L299 298L291 292L286 245L282 256ZM248 210L251 279L256 258L257 209Z"/>
+<path fill="var(--shadow)" d="M0 136L107 181L131 218L142 277L161 299L187 304L190 334L209 344L221 378L251 381L277 401L390 429L0 452ZM220 241L228 286L230 347L246 384L216 353Z"/>
+<path fill="var(--mesa)" d="M1280 186L1194 215L1170 256L1151 260L1144 297L1113 319L1090 318L1064 331L1038 331L1016 305L997 300L996 289L988 291L985 313L966 328L946 370L886 386L846 413L766 430L722 451H1280Z"/>
+<path fill="var(--shadow)" d="M1280 187L1210 226L1204 240L1161 257L1149 290L1126 288L1119 271L1107 266L1094 186L1083 180L1079 156L1051 153L1047 159L986 160L980 171L965 173L958 273L951 292L937 291L931 306L925 335L895 364L875 382L836 394L814 412L775 429L1023 442L1280 416Z"/>
+<path fill="var(--bluff)" d="M1079 156L1051 153L1047 159L986 160L980 171L965 173L958 273L951 292L937 291L931 306L925 335L895 364L875 382L836 394L814 412L917 375L945 339L947 314L965 298L970 224L975 186L979 241L987 232L992 177L1027 169L1050 169Z"/>
+<path fill="var(--light)" d="M1047 159L986 160L980 171L965 173L958 273L951 292L937 291L931 306L925 335L895 364L885 374L934 337L937 310L955 297L965 256L969 179L985 174L988 165ZM1011 185L1004 269L1010 287L1019 211Z"/>
+<path fill="var(--rock)" d="M1280 303L1228 319L1209 314L1182 337L1153 367L1122 370L1084 384L1054 381L996 422L888 439L1280 467ZM0 289L97 347L142 360L198 407L272 423L387 450L0 469Z"/>
+<path fill="url(#land)" d="M0 435Q341 448 653 427Q907 431 1280 442V720H0Z"/>
+<path fill="var(--bluff)" d="M0 434L262 444L435 442L280 449L332 452L138 461L439 465L253 475L0 477ZM1280 426L987 442L1110 444L813 458L1008 457L916 463L1100 462L1001 477L1280 476Z"/>
+<path fill="var(--mesa)" d="M0 451L328 487L498 493L449 502L508 508L331 521L114 517L264 534L0 547ZM1280 450L1172 468L1030 476L975 494L794 516L979 514L944 523L1187 513L1280 526Z"/>
+<g id="scrub"></g>
+<path fill="var(--shadow)" d="M0 523L228 547L106 552L325 567L384 584L286 593L370 607L238 633L178 666L0 674ZM1280 506L1135 538L990 549L1112 557L941 576L841 607L1003 609L985 646L1280 656Z"/>
+<g id="highway"></g>
+<g fill="var(--rock)">
+ <path opacity=".6" d="M311 539L308 543L202 562L298 539ZM350 537L352 539L287 546L342 536ZM919 520L923 519L1025 536L927 523ZM886 518L888 517L939 526L885 520Z"/>
+ <use href="#cactus" transform="translate(308 541) scale(-.32 .34)"/>
+ <use href="#cactus" transform="translate(352 538) scale(.16 .17)"/>
+ <use href="#cactus" transform="translate(922 522) scale(.32 .37)"/>
+ <use href="#cactus" transform="translate(887 519) scale(-.12 .16)"/>
+ <path d="M0 547L65 539L117 582L213 595L301 626L259 666L116 720H0ZM1280 530L1187 557L1121 607L1006 609L941 621L1004 658L1280 697Z"/>
+</g>
+<g fill="var(--ink)">
+ <use href="#cactus" transform="translate(135 654) rotate(-2) scale(1.32 1.38)"/>
+ <use href="#cactus" transform="translate(226 661) rotate(5) scale(-.5 .53)"/>
+ <use href="#cactus" transform="translate(1147 654) rotate(1) scale(-.92 .98)"/>
+ <use href="#cactus" transform="translate(1239 622) scale(.45)"/>
+ <path d="M0 579L49 598L96 591L158 626L189 625L247 644L234 659L280 667L200 694L174 720H0ZM1280 593L1238 605L1199 603L1179 628L1096 641L1044 662L1086 677L1168 720H1280Z"/>
+ <g id="brush"></g>
+ <use href="#yucca" transform="translate(37 651) scale(1.62 1.7)"/>
+ <use href="#yucca" transform="translate(183 677) scale(.88 1.07)"/>
+ <use href="#yucca" transform="translate(1110 683) scale(1.25 1.13)"/>
+ <use href="#yucca" transform="translate(1229 648) scale(1.33 1.66)"/>
+</g>
+</svg>
+<canvas width="1280" height="720" aria-hidden="true"></canvas>
+<script>
+const scene=document.querySelector('svg');
+let seed=8192;
+const rand=()=> (seed=seed*16807%2147483647)/2147483647;
+function draw(group,tag,props){
+  const node=document.createElementNS(scene.namespaceURI,tag);
+  for(const [key,value] of Object.entries(props)) node.setAttribute(key,value);
+  document.getElementById(group).append(node);
+}
+for(let i=0;i<210;i++){
+  const cx=rand()*1280,cy=rand()*343;
+  if(Math.hypot(cx-655,cy-221)>99) draw('stars','circle',{cx,cy,r:.4+rand()**3*1.75,opacity:.25+.7*rand()});
+}
+const pigments=['var(--shadow)','var(--bluff)','var(--lane)','var(--dune)'];
+const flecks=['','','',''];
+for(let i=0;i<570;i++){
+  const t=rand()**2, x=rand()*1280, y=442+t*241;
+  const size=.7+t*4, length=size*(1.2+rand()**2*27);
+  flecks[i%4]+='M'+x+' '+y+'l'+length+' '+(-size)+'l'+size*4+' '+size+'Z';
+}
+flecks.forEach((d,i)=>draw('scrub','path',{d,fill:pigments[i],opacity:.55}));
+// 从消失点到镜头分段插值，车道线和路肩共用同一条中心线。
+function point(t,offset){
+  let x;
+  if(t<.17) x=650+64*Math.sin(t/.17*Math.PI/2);
+  else if(t<.5) x=610+104*Math.cos((t-.17)/.33*Math.PI);
+  else x=506+228*(1-Math.cos((t-.5)*Math.PI*.93));
+  const width=3+t*(49+247*t);
+  return [(x+offset*width).toFixed(2),(427+293*t).toFixed(2)].join(',');
+}
+function stripe(from,to,color,a=0,b=1){
+  const n=Math.ceil((b-a)*145), points=[];
+  for(let i=0;i<=n;i++) points.push(point(a+(b-a)*i/n,from));
+  for(let i=n;i>=0;i--) points.push(point(a+(b-a)*i/n,to));
+  draw('highway','path',{d:'M'+points.join('L')+'Z',fill:color});
+}
+stripe(-1.35,1.35,'var(--dune)');
+stripe(-1.2,1.2,'var(--edge)');
+stripe(-1.12,1.12,'var(--shadow)');
+stripe(-1,1,'url(#road)');
+for(const direction of [-1,1]) stripe(.937*direction,.963*direction,'var(--lane)');
+for(let n=0;n<11;n++){
+  const t=.97*.739**n;
+  stripe(-.037,.037,'var(--lane)',t*.83,t);
+}
+for(let i=0;i<54;i++){
+  const x=rand()*220, y=590+x*.34+rand()*24;
+  const s=.12+rand()*.43;
+  draw('brush','use',{href:'#yucca',transform:'translate('+(i%2?x:1280-x)+' '+y+') scale('+s+')'});
+}
+const paper=document.querySelector('canvas').getContext('2d');
+const texture=paper.createImageData(1280,720);
+for(let i=0;i<texture.data.length;i+=4){
+  const value=255*rand();
+  texture.data[i]=texture.data[i+1]=texture.data[i+2]=value;
+  texture.data[i+3]=255;
+}
+paper.putImageData(texture,0,0);
+document.addEventListener('click',()=>scene.classList.toggle('night'));
+</script>
+</body>
+</html>
