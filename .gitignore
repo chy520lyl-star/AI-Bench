@@ -232,6 +232,8 @@ __marimo__/
 /previews/
 /runs/
 /AI_Bench_*.csv
+# Visual Studio workspace and index cache.
+/.vs/
 .bench-*
 .scores-*
 *.lnk

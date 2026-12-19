@@ -196,6 +196,8 @@ class AutomationBrowserTests(unittest.TestCase):
         q('.automation-tabs [data-atab="providers"]').click()
         q('[data-op="newProvider"]').click()
         provider = q("#providerForm")
+        expect(q("#providerListView")).to_be_hidden()
+        expect(provider).to_be_visible()
         expect(provider.locator('[name="timeout"]')).to_have_value("600")
         provider.locator('input[name="name"]').fill("本机模拟供应商")
         provider.locator('input[name="api_url"]').fill(
@@ -222,13 +224,17 @@ class AutomationBrowserTests(unittest.TestCase):
         provider.locator("#providerModels").fill("mock-model\nauto-model，manual-after-fetch")
         expect(provider.locator('[data-op="undoFetch"]')).to_be_hidden()
         provider.locator("button.primary").click()
+        expect(q("#providerListView")).to_be_visible()
+        expect(provider).to_be_hidden()
         expect(q("#providersList")).to_contain_text("本机模拟供应商")
         expect(q("#providersList")).to_contain_text("mock-model")
         self.assertNotIn("local-test-key", q("#providersList").inner_text())
         self.assertEqual(self.app.runner.providers.list_public()[0]["models"],
                          ["mock-model", "auto-model", "manual-after-fetch"])
 
-        q('[data-op="editProvider"]').click()
+        q('[data-op="editProvider"]').first.click()
+        expect(q("#providerListView")).to_be_hidden()
+        expect(provider).to_be_visible()
         expect(provider.locator('[name="api_key"]')).to_have_value("")
         provider.locator('[data-op="fetchModels"]').click()
         expect(provider.locator("#modelStatus")).to_contain_text("新增 0 个")
@@ -241,18 +247,24 @@ class AutomationBrowserTests(unittest.TestCase):
         expect(provider.locator("#modelStatus")).to_contain_text("可手动填写")
         expect(provider.locator("#providerModels")).to_have_value("mock-model\nauto-model\nmanual-after-fetch")
         self.assertEqual(len(catalog_calls), 3)
-        provider.locator('[data-op="cancelProvider"]').click()
+        provider.locator('.context [data-op="cancelProvider"]').click()
+        expect(q("#providerListView")).to_be_visible()
+        expect(provider).to_be_hidden()
 
         # Create a manual task and use the in-form "save and run" action.
         q('.automation-tabs [data-atab="tasks"]').click()
         q('[data-op="newTask"]').click()
         task = q("#taskForm")
+        expect(q("#taskListView")).to_be_hidden()
+        expect(task).to_be_visible()
         task.locator('input[name="name"]').fill("浏览器自动化手动任务")
         task.locator('select[name="provider_id"]').select_option(index=0)
         task.locator('select[name="model"]').select_option("auto-model")
         task.locator('select[name="schedule"]').select_option("manual")
         page.once("dialog", lambda dialog: dialog.accept())
         task.locator('button[type="submit"][value="run"]').click()
+        expect(q("#taskListView")).to_be_visible()
+        expect(task).to_be_hidden()
         expect(q("#tasksList")).to_contain_text("浏览器自动化手动任务")
         self.assertTrue(self.started.wait(5), "the mocked provider was not called")
         self.assertEqual(len(self.prompts), 1)
@@ -349,6 +361,63 @@ class AutomationBrowserTests(unittest.TestCase):
         q('.automation-tabs [data-atab="tasks"]').click()
         return q
 
+    def test_provider_and_task_lists_open_separate_forms_and_return(self):
+        self.configure_local_tasks(["separate-view-model"])
+        for index in range(9):
+            self.app.runner.providers.save({
+                "name": f"本机滚动测试供应商 {index}",
+                "api_url": f"http://127.0.0.1:9/provider-{index}/v1/chat/completions",
+                "protocol": "chat", "api_key": "local-test-key",
+                "models": [f"provider-model-{index}"], "enabled": True, "timeout": 10,
+            })
+        q = self.open_tasks()
+
+        q('.automation-tabs [data-atab="providers"]').click()
+        expect(q("#providersList .item")).to_have_count(10)
+        provider_layout = q(".automation-body").evaluate("""body => {
+            const list = body.querySelector('#providersList');
+            const footer = body.querySelector('.provider-footer');
+            const before = footer.getBoundingClientRect().top;
+            list.scrollTop = list.scrollHeight;
+            return {scrollable:list.scrollHeight > list.clientHeight,
+                footerBefore:before, footerAfter:footer.getBoundingClientRect().top};
+        }""")
+        self.assertTrue(provider_layout["scrollable"])
+        self.assertEqual(provider_layout["footerBefore"], provider_layout["footerAfter"])
+        provider_form = q("#providerForm")
+        expect(q("#providerListView")).to_be_visible()
+        expect(provider_form).to_be_hidden()
+        q('#providerListView [data-op="newProvider"]').click()
+        expect(q("#providerListView")).to_be_hidden()
+        expect(provider_form).to_be_visible()
+        provider_form.locator('.context [data-op="cancelProvider"]').click()
+        expect(provider_form).to_be_hidden()
+        expect(q("#providerListView")).to_be_visible()
+
+        q('[data-op="editProvider"]').first.click()
+        expect(q("#providerListView")).to_be_hidden()
+        expect(provider_form).to_be_visible()
+        provider_form.locator('.context [data-op="cancelProvider"]').click()
+        expect(q("#providerListView")).to_be_visible()
+
+        q('.automation-tabs [data-atab="tasks"]').click()
+        task_form = q("#taskForm")
+        expect(q("#taskListView")).to_be_visible()
+        expect(task_form).to_be_hidden()
+        q('#taskListView [data-op="newTask"]').click()
+        expect(q("#taskListView")).to_be_hidden()
+        expect(task_form).to_be_visible()
+        task_form.locator('.context [data-op="cancelTask"]').click()
+        expect(task_form).to_be_hidden()
+        expect(q("#taskListView")).to_be_visible()
+
+        q('[data-op="editTask"]').click()
+        expect(q("#taskListView")).to_be_hidden()
+        expect(task_form).to_be_visible()
+        task_form.locator('.context [data-op="cancelTask"]').click()
+        expect(q("#taskListView")).to_be_visible()
+        self.assertEqual(self.errors, [])
+
     def test_task_catalog_check_does_not_save_or_generate(self):
         tasks = self.configure_local_tasks(["old-model", "current-model"])
         q = self.open_tasks()
@@ -376,6 +445,52 @@ class AutomationBrowserTests(unittest.TestCase):
         self.model_patch.assert_not_called()
         self.assertEqual(self.errors, [])
 
+    def test_task_selection_runs_only_chosen_tasks_and_footer_stays_visible(self):
+        created = self.configure_local_tasks([f"selection-model-{index}" for index in range(12)])
+        requested_models = []
+
+        def respond(config, prompt, *, model, on_progress=None):
+            requested_models.append(model)
+            return GENERATED_HTML
+
+        self.model_patch.side_effect = respond
+        q = self.open_tasks()
+        task_list = q("#tasksList")
+        expect(task_list.locator(".run-row")).to_have_count(12)
+        task_list.locator(f'input[data-id="{created[0]["id"]}"]').check()
+        expect(q("#taskSelectionCount")).to_have_text("已选 1 个可运行任务，共 12 个可选")
+        expect(q('[data-op="runSelectedTasks"]')).to_have_text("运行已选任务（1）")
+
+        self.page.once("dialog", lambda dialog: dialog.accept())
+        q('[data-op="runSelectedTasks"]').click()
+        expect(task_list.locator('.run-status[data-status="success"]')).to_have_count(1, timeout=8000)
+        self.assertEqual(requested_models, ["selection-model-0"])
+        expect(q("#taskSelectionCount")).to_have_text("已选 0 个可运行任务，共 12 个可选")
+
+        q('[data-op="selectAllTasks"]').click()
+        expect(task_list.locator('input.task-select:checked')).to_have_count(12)
+        expect(q("#taskSelectionCount")).to_have_text("已选 12 个可运行任务，共 12 个可选")
+        q('[data-op="clearSelectedTasks"]').click()
+        expect(task_list.locator('input.task-select:checked')).to_have_count(0)
+
+        geometry = q(".automation-body").evaluate("""body => {
+            const list = body.querySelector('#tasksList');
+            const footer = body.querySelector('.task-footer');
+            const before = footer.getBoundingClientRect().top;
+            list.scrollTop = list.scrollHeight;
+            return {
+                scrollable: list.scrollHeight > list.clientHeight,
+                footerTopBefore: before,
+                footerTopAfter: footer.getBoundingClientRect().top,
+                bodyBottom: body.getBoundingClientRect().bottom,
+                footerBottom: footer.getBoundingClientRect().bottom
+            };
+        }""")
+        self.assertTrue(geometry["scrollable"])
+        self.assertEqual(geometry["footerTopBefore"], geometry["footerTopAfter"])
+        self.assertLessEqual(geometry["footerBottom"], geometry["bodyBottom"] + 1)
+        self.assertEqual(self.errors, [])
+
     def test_batch_completion_distinguishes_success_and_failure_and_stays_visible(self):
         self.configure_local_tasks(["success-model", "error-model"])
 
@@ -386,8 +501,10 @@ class AutomationBrowserTests(unittest.TestCase):
 
         self.model_patch.side_effect = respond
         q = self.open_tasks()
+        q('[data-op="selectAllTasks"]').click()
+        expect(q('#tasksList input.task-select:checked')).to_have_count(2)
         self.page.once("dialog", lambda dialog: dialog.accept())
-        q('#taskPanel [data-op="runAll"]').click()
+        q('[data-op="runSelectedTasks"]').click()
         expect(q("#taskCompletion .completion-title")).to_have_text("评测结束，部分任务失败")
         expect(q("#taskCompletion .completion-summary")).to_contain_text("1 个成功")
         expect(q("#taskCompletion .completion-summary")).to_contain_text("1 个失败")

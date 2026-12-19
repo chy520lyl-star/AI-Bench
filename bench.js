@@ -12,6 +12,7 @@ let mode = "auto", entries = [], folder = "", loaded = false, stopped = false, b
 let filter = "all", sort = "total", query = "", visible = [], previewList = [], playing;
 let toastTimer, sortTimer, saveTimer, inFlight, dirty = {}, statusText = "同步中…";
 let providers = [], tasks = [], question = {text:"", source:"file"}, automationTab = "providers";
+const selectedTaskIds = new Set();
 let today = {}, autoPending = false, dayOnBoard = "";
 const completion = $("#taskCompletion"), pageTitle = document.title;
 const activeTaskRuns = new Map();
@@ -489,6 +490,12 @@ function setAutoTab(tab) {
     button.setAttribute("aria-selected", String(button.dataset.atab === tab)));
   $$("[data-panel]", automationDialog).forEach(panel =>
     panel.hidden = panel.dataset.panel !== tab);
+  updateAutomationBodyLayout();
+}
+function updateAutomationBodyLayout() {
+  const fixedFooter = (automationTab === "providers" && !$("#providerListView").hidden) ||
+    (automationTab === "tasks" && !$("#taskListView").hidden);
+  $(".automation-body").classList.toggle("fixed-footer", fixedFooter);
 }
 function renderProviders() {
   const list = $("#providersList");
@@ -529,17 +536,33 @@ function runDetails(item, record) {
 }
 function renderTasks() {
   const list = $("#tasksList");
+  const runnable = tasks.filter(t => t.enabled && !isActive(t));
+  const runnableIds = new Set(runnable.map(t => t.id));
+  for (const id of selectedTaskIds) if (!runnableIds.has(id)) selectedTaskIds.delete(id);
   const html = tasks.length ? tasks.map(item => {
     const id = escapeHtml(item.id);
+    const canSelect = item.enabled && !isActive(item);
+    const selected = selectedTaskIds.has(item.id);
     const action = isActive(item)
       ? '<button class="btn" data-op="cancelTaskRun" data-id="'+id+'">取消</button>'
       : '<button class="btn primary" data-op="runTask" data-id="'+id+'"'+(submitting || !item.enabled ? " disabled" : "")+'>运行</button>';
-    return '<div class="item run-row">'+runDetails(item,false)+'<div class="item-actions">'+action+
+    const checkbox = '<input class="task-select" type="checkbox" data-op="selectTask" data-id="'+id+'" aria-label="选择任务 '+escapeHtml(item.name||item.model)+'"'+
+      (selected ? ' checked' : '')+(!canSelect||submitting ? ' disabled' : '')+'>';
+    return '<div class="item run-row">'+checkbox+runDetails(item,false)+'<div class="item-actions">'+action+
       '<button class="btn" data-op="editTask" data-id="'+id+'">编辑</button>'+
       '<button class="btn danger" data-op="deleteTask" data-id="'+id+'">删除</button></div></div>';
   }).join("") : '<div class="empty">还没有测试任务，请新建任务。</div>';
   if (list.innerHTML !== html) list.innerHTML = html;
-  $("#taskPanel [data-op=runAll]").disabled = submitting || !tasks.some(t=>t.enabled && !isActive(t));
+  renderTaskSelection();
+}
+function renderTaskSelection() {
+  const runnableCount = tasks.filter(t => t.enabled && !isActive(t)).length;
+  const count = selectedTaskIds.size;
+  $("#taskSelectionCount").textContent = "已选 " + count + " 个可运行任务，共 " + runnableCount + " 个可选";
+  $('[data-op="selectAllTasks"]').disabled = submitting || !runnableCount || count === runnableCount;
+  $('[data-op="clearSelectedTasks"]').disabled = submitting || !count;
+  $('[data-op="runSelectedTasks"]').disabled = submitting || !count;
+  $('[data-op="runSelectedTasks"]').textContent = count ? "运行已选任务（" + count + "）" : "运行已选任务";
 }
 function renderRuns() {
   const list = $("#runsList");
@@ -683,21 +706,29 @@ function closeProviderForm() {
   resetCatalog();
   providerForm.elements.api_key.value = "";
   providerForm.hidden = true;
+  $("#providerListView").hidden = false;
+  providerForm.dataset.editId = "";
+  updateAutomationBodyLayout();
+  $(".automation-body").scrollTop = 0;
 }
 function newProvider() {
   resetCatalog();
-  const f=$("#providerForm"); f.hidden=false; f.reset(); f.dataset.editId="";
+  const f=$("#providerForm"); f.hidden=false; $("#providerListView").hidden=true; f.reset(); f.dataset.editId="";
+  updateAutomationBodyLayout();
   f.dataset.originalUrl=""; f.dataset.hasKey="false";
   f.querySelector("h3").textContent="添加供应商";
   f.querySelector("[name=timeout]").value="600";
   f.querySelector("[name=api_key]").required=true;
   f.querySelector("[name=api_key]").placeholder="输入 API Key";
   updateProviderKeyRequirement();
+  $(".automation-body").scrollTop = 0;
+  f.querySelector('[name="name"]').focus({preventScroll:true});
 }
 function editProvider(id) {
   const item=providers.find(p=>p.id===id); if(!item)return;
   resetCatalog();
-  const f=$("#providerForm"); f.hidden=false; f.dataset.editId=id;
+  const f=$("#providerForm"); f.hidden=false; $("#providerListView").hidden=true; f.dataset.editId=id;
+  updateAutomationBodyLayout();
   f.dataset.originalUrl=item.api_url; f.dataset.hasKey=String(item.has_key===true);
   f.querySelector("h3").textContent="编辑供应商";
   ["name","api_url","protocol","timeout"].forEach(k=>f.querySelector("[name="+k+"]").value=item[k]??"");
@@ -705,6 +736,8 @@ function editProvider(id) {
   f.querySelector("[name=enabled]").checked=item.enabled!==false;
   f.querySelector("[name=api_key]").value="";
   updateProviderKeyRequirement();
+  $(".automation-body").scrollTop = 0;
+  f.querySelector('[name="name"]').focus({preventScroll:true});
 }
 function updateProviderKeyRequirement() {
   const f=$("#providerForm"), key=f.querySelector("[name=api_key]"), url=f.querySelector("[name=api_url]");
@@ -755,17 +788,22 @@ async function fetchProviderModels() {
   }
 }
 function newTask() {
-  const f=$("#taskForm"); f.hidden=false; f.reset(); f.dataset.editId="";
+  const f=$("#taskForm"); f.hidden=false; $("#taskListView").hidden=true; f.reset(); f.dataset.editId="";
+  updateAutomationBodyLayout();
   f.querySelector("[name=follow]").checked=true;
   f.querySelector("[name=prompt]").value=question.text||"";
   f.querySelector("[name=prompt]").closest("label").hidden=true;
+  f.querySelector("h3").textContent="新建任务";
   fillTaskForm(); updateScheduleFields();
+  $(".automation-body").scrollTop = 0;
+  f.querySelector('[name="name"]').focus({preventScroll:true});
 }
 function editTask(id) {
   const task=tasks.find(item=>item.id===id);
   if(!task)return;
   const f=$("#taskForm");
-  f.hidden=false;f.dataset.editId=id;
+  f.hidden=false;$("#taskListView").hidden=true;f.dataset.editId=id;
+  updateAutomationBodyLayout();
   f.querySelector("[name=name]").value=task.name||"";
   f.querySelector("[name=provider_id]").value=task.provider_id;
   fillTaskForm();
@@ -779,7 +817,17 @@ function editTask(id) {
   f.querySelector("[name=prompt]").closest("label").hidden=task.prompt==null;
   f.querySelector("h3").textContent="编辑任务";
   updateScheduleFields();
-  f.scrollIntoView({behavior:"smooth",block:"nearest"});
+  $(".automation-body").scrollTop = 0;
+  f.querySelector('[name="name"]').focus({preventScroll:true});
+}
+function closeTaskForm() {
+  resetTaskModelCheck();
+  const form = $("#taskForm");
+  form.hidden = true;
+  form.dataset.editId = "";
+  $("#taskListView").hidden = false;
+  updateAutomationBodyLayout();
+  $(".automation-body").scrollTop = 0;
 }
 // Keep watching scheduled and manual runs, including jobs longer than five minutes.
 // Ignore older snapshots if a manual refresh or submission overtakes them.
@@ -858,11 +906,24 @@ $("#taskForm [name=follow]").onchange = event => {
   prompt.hidden = event.target.checked;
   if (event.target.checked) $("#taskForm [name=prompt]").value = question.text || "";
 };
-async function runAllTasks() {
-  const runnable = tasks.filter(t => t.enabled && !isActive(t));
-  if (!runnable.length) return notify("没有可运行的启用任务",true);
-  if (confirm("将运行 "+runnable.length+" 个任务，可能产生 API 费用。继续吗？"))
-    await submitTasks(runnable.map(t => t.id));
+async function runSelectedTasks() {
+  const selected = tasks.filter(t => selectedTaskIds.has(t.id) && t.enabled && !isActive(t));
+  if (!selected.length) return notify("请先选择要运行的任务",true);
+  const names = selected.slice(0,3).map(t => t.name || t.model).join("、");
+  const more = selected.length > 3 ? " 等 " + selected.length + " 个任务" : "";
+  if (confirm("将运行已选的 "+selected.length+" 个任务（"+names+more+"），可能产生 API 费用。继续吗？")) {
+    selectedTaskIds.clear();
+    renderTasks();
+    await submitTasks(selected.map(t => t.id));
+  }
+}
+function selectAllRunnableTasks() {
+  tasks.filter(task => task.enabled && !isActive(task)).forEach(task => selectedTaskIds.add(task.id));
+  renderTasks();
+}
+function clearSelectedTasks() {
+  selectedTaskIds.clear();
+  renderTasks();
 }
 async function saveQuestion(reset=false) {
   if(reset&&!confirm("恢复后将使用测试题.txt，继续吗？"))return;
@@ -900,7 +961,7 @@ $("#taskForm").onsubmit=async e=>{
     schedule:f.querySelector("[name=schedule]").value,run_at:f.querySelector("[name=run_at]").value,
     interval_minutes:Number(f.querySelector("[name=interval_minutes]").value||0),enabled:f.querySelector("[name=enabled]").checked,
     prompt:f.querySelector("[name=follow]").checked?null:f.querySelector("[name=prompt]").value};
-  try{const r=await request("/api/tasks",d);f.hidden=true;await loadAutomationData();notify("任务已保存");if(e.submitter?.value==="run")await runTask(r.task.id)}
+  try{const r=await request("/api/tasks",d);closeTaskForm();await loadAutomationData();notify("任务已保存");if(e.submitter?.value==="run")await runTask(r.task.id)}
   catch(err){autoError(err)}
 };
 $("#taskForm [name=provider_id]").onchange=fillTaskForm;
@@ -922,16 +983,25 @@ automationDialog.addEventListener("click",async e=>{
     else if(op==="deleteProvider"&&confirm("删除这个供应商？")){await request("/api/providers/delete",{id});await loadAutomationData();notify("供应商已删除")}
     else if(op==="newTask")newTask();
     else if(op==="editTask")editTask(id);
-    else if(op==="cancelTask"){resetTaskModelCheck();$("#taskForm").hidden=true}
+    else if(op==="cancelTask")closeTaskForm();
     else if(op==="checkTaskModel")await checkTaskModel();
     else if(op==="runTask")runTask(id);
     else if(op==="cancelTaskRun"){await request("/api/tasks/cancel",{id});await syncRuns(true)}
     else if(op==="deleteTask"&&confirm("删除这个任务？")){await request("/api/tasks/delete",{id});await loadAutomationData();notify("任务已删除")}
     else if(op==="resetQuestion")saveQuestion(true);
     else if(op==="refreshTasks")await syncRuns(true);
-    else if(op==="runAll")runAllTasks();
+    else if(op==="selectAllTasks")selectAllRunnableTasks();
+    else if(op==="clearSelectedTasks")clearSelectedTasks();
+    else if(op==="runSelectedTasks")runSelectedTasks();
     else if(op==="openDaily"){automationDialog.close();loadBoard("daily",true)}
   } catch(err){autoError(err)}
+});
+$("#tasksList").addEventListener("change", event => {
+  const input = event.target.closest('input[data-op="selectTask"]');
+  if (!input) return;
+  if (input.checked) selectedTaskIds.add(input.dataset.id);
+  else selectedTaskIds.delete(input.dataset.id);
+  renderTaskSelection();
 });
 
 function add() {

@@ -132,10 +132,12 @@
  <div class="automation-body">
   <div id="automationError" role="alert" hidden></div>
   <section class="automation-panel" id="providerPanel" data-panel="providers">
-   <div class="context"><h3>模型供应商</h3><button class="btn" data-op="newProvider"><i data-icon="plus"></i>添加供应商</button></div>
-   <div id="providersList" class="item-list"></div>
+   <div id="providerListView" class="automation-view">
+    <div class="context"><h3>模型供应商</h3><button class="btn" data-op="newProvider"><i data-icon="plus"></i>添加供应商</button></div>
+    <div id="providersList" class="item-list"></div>
+   </div>
    <form id="providerForm" autocomplete="off" hidden>
-    <h3>添加供应商</h3>
+    <div class="context"><h3>添加供应商</h3><button class="link" type="button" data-op="cancelProvider">返回供应商列表</button></div>
     <div class="split">
      <label>供应商名称<input class="field" name="name" placeholder="自定义名称" required maxlength="100"></label>
      <label>接口协议<select class="field" name="protocol"><option value="chat">Chat Completions</option><option value="responses">Responses</option></select></label>
@@ -160,7 +162,10 @@
     <p>请填写供应商提供的完整请求地址。密钥保存在本机，列表和编辑页不回显已保存的密钥。</p>
     <div class="op-buttons"><button class="btn" type="button" data-op="cancelProvider">取消</button><button class="btn primary" type="submit">保存供应商</button></div>
    </form>
-   <div class="op-buttons"><button class="link" data-atab="question">查看测试题</button><button class="btn primary" data-atab="tasks">配置测试任务</button></div>
+   <div class="automation-footer provider-footer">
+    <button class="link" data-atab="question">查看测试题</button>
+    <button class="btn primary" data-atab="tasks">配置测试任务</button>
+   </div>
   </section>
   <section class="automation-panel" id="questionPanel" data-panel="question" hidden>
    <div class="context"><h3>当前测试题</h3><span class="muted" id="questionSource"></span></div>
@@ -171,11 +176,13 @@
    </form>
   </section>
   <section class="automation-panel" id="taskPanel" data-panel="tasks" hidden>
-   <div class="context"><h3>测试任务</h3><button class="btn" data-op="newTask"><i data-icon="plus"></i>新建任务</button></div>
-   <p class="muted">每个任务测试一个模型。运行时会把题目发送给指定供应商，可能产生 API 费用。自动任务需要评测服务保持运行。</p>
-   <div id="tasksList" class="item-list"></div>
+   <div id="taskListView" class="automation-view">
+    <div class="context"><h3>测试任务</h3><button class="btn" data-op="newTask"><i data-icon="plus"></i>新建任务</button></div>
+    <p class="muted">每个任务测试一个模型。运行时会把题目发送给指定供应商，可能产生 API 费用。自动任务需要评测服务保持运行。</p>
+    <div id="tasksList" class="item-list"></div>
+   </div>
    <form id="taskForm" hidden>
-    <h3>新建任务</h3>
+    <div class="context"><h3>新建任务</h3><button class="link" type="button" data-op="cancelTask">返回任务列表</button></div>
     <label>任务名称<input class="field" name="name" placeholder="留空使用供应商和模型名称" maxlength="100"></label>
     <div class="split">
      <label>供应商<select class="field" name="provider_id" required></select></label>
@@ -199,7 +206,15 @@
      <button class="btn primary" type="submit" value="run">保存并运行</button>
     </div>
    </form>
-   <div class="op-buttons"><button class="link" data-atab="question">查看测试题</button><button class="btn" data-atab="today">查看今日记录</button><button class="btn primary" data-op="runAll" disabled>批量运行</button></div>
+   <div class="automation-footer task-footer">
+    <div class="task-batch-controls" role="group" aria-label="批量选择测试任务">
+     <button class="btn" data-op="selectAllTasks">全选可运行任务</button>
+     <button class="link" data-op="clearSelectedTasks">取消全选</button>
+     <small id="taskSelectionCount" aria-live="polite">已选 0 个任务</small>
+     <button class="btn primary" data-op="runSelectedTasks" disabled>运行已选任务</button>
+    </div>
+    <div class="op-buttons"><button class="link" data-atab="question">查看测试题</button><button class="btn" data-atab="today">查看今日记录</button></div>
+   </div>
   </section>
   <section class="automation-panel" id="dailyPanel" data-panel="today" hidden>
    <div class="context"><h3>今日作品 <span id="todayCount"></span></h3><button class="btn primary" data-do="daily">打开今日榜单</button></div>

@@ -155,11 +155,22 @@ dialog[open]{animation:appear .18s ease-out}
 #automation[open]{display:flex;flex-direction:column;overflow:hidden}
 #automation>.dialogbar,#automation>.automation-tabs,#automation>.task-completion{flex:none}
 .automation-body{padding:20px 24px 24px;overflow:auto;min-height:0;overscroll-behavior:contain}
+.automation-body.fixed-footer{display:flex;overflow:hidden}
 .automation-tabs{display:flex;gap:22px;border-bottom:1px solid var(--sep);padding:0 24px}
 .automation-tabs button{height:48px;position:relative;color:var(--muted);font-size:14px}
 .automation-tabs button[aria-selected=true]{color:var(--teal);font-weight:650}
 .automation-tabs button[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:3px;background:var(--fill)}
 .automation-panel{display:grid;gap:16px}
+.automation-body.fixed-footer>.automation-panel:not([hidden]){flex:1;min-height:0;grid-template-rows:minmax(0,1fr) auto}
+.automation-body.fixed-footer .automation-view{min-height:0;grid-template-rows:auto minmax(0,1fr)}
+.automation-body.fixed-footer #taskListView{grid-template-rows:auto auto minmax(0,1fr)}
+.automation-body.fixed-footer #providersList,.automation-body.fixed-footer #tasksList{min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;padding:2px 4px 2px 0}
+.automation-body.fixed-footer #providerForm,.automation-body.fixed-footer #taskForm{min-height:0;overflow-y:auto;align-content:start}
+.automation-footer{display:grid;gap:10px;padding:12px 0 0;border-top:1px solid var(--sep);background:var(--paper)}
+.provider-footer{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.task-batch-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.task-batch-controls small{color:var(--muted);margin-right:auto}
+.task-footer .op-buttons{justify-content:flex-start}
 .automation-panel h3{font-size:16px;margin:0}
 .automation-panel label{display:grid;gap:6px;color:var(--text);font-weight:500}
 .automation-panel .field{width:100%;padding:9px 11px;min-height:40px}
@@ -178,7 +189,7 @@ dialog[open]{animation:appear .18s ease-out}
 #taskModelStatus.error{color:var(--danger)}
 #providerForm .split input{margin-top:0}
 #providerForm .toggle input{width:17px;height:17px;margin:0;flex:none}
-#providerPanel:has(#providerForm:not([hidden])) #providersList:has(.empty){display:none}
+.automation-view{display:grid;gap:16px;min-width:0}
 .op-buttons{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap}
 .toggle{display:flex!important;align-items:center;grid-template-columns:auto 1fr;gap:8px!important}
 .toggle input{accent-color:var(--teal);width:17px;height:17px}
@@ -188,6 +199,9 @@ dialog[open]{animation:appear .18s ease-out}
 .item small{color:var(--muted);font-size:12px;margin-top:3px}
 .item-actions{display:flex;gap:6px;align-items:center}
 .item-actions .btn{height:32px;padding:0 10px;font-size:12px}
+.task-select{width:18px;height:18px;accent-color:var(--teal);cursor:pointer;justify-self:center}
+#tasksList .task-select:disabled{cursor:default;opacity:.55}
+#tasksList .run-row{grid-template-columns:auto minmax(0,1fr) auto}
 .run-status,.task-completion{--tone:#526175;--tint:var(--soft)}
 :root[data-theme="dark"] :is(.run-status,.task-completion){--tone:#c0cbdb}
 :is(.run-status,.task-completion)[data-status="success"]{--tone:#00674f;--tint:#def7ec}
@@ -358,6 +372,14 @@ aside .detail{padding:12px;background:var(--soft);border-radius:8px}
  #preview{width:100vw;max-width:100vw;border-radius:12px}aside{padding:18px}
  #popContent,.toolbody{padding:18px}
  .automation-body{padding:16px 18px 18px}
+ .automation-body.fixed-footer>.automation-panel:not([hidden]){min-height:0}
+ .automation-footer{padding-top:10px;gap:8px}
+ .task-batch-controls{display:grid;grid-template-columns:1fr auto;gap:8px}
+ .task-batch-controls small{grid-column:1/-1;grid-row:1;margin:0}
+ .task-batch-controls [data-op="selectAllTasks"]{grid-column:1;grid-row:2;justify-self:start}
+ .task-batch-controls [data-op="clearSelectedTasks"]{grid-column:2;grid-row:2;justify-self:end}
+ .task-batch-controls [data-op="runSelectedTasks"]{grid-column:1/-1;grid-row:3;justify-self:stretch}
+ .task-footer .op-buttons{justify-content:flex-end}
  .automation-tabs{padding:0 18px;gap:16px;overflow:auto}
  #automation>.task-completion{margin:12px 14px 0}
  .task-completion{grid-template-columns:auto minmax(0,1fr) auto;padding:10px 8px 10px 10px;gap:7px}
@@ -370,6 +392,8 @@ aside .detail{padding:12px;background:var(--soft);border-radius:8px}
  .completion-summary{font-size:12px;-webkit-line-clamp:3}
  .task-completion .btn{padding:0 7px;font-size:12px}
  .run-row{grid-template-columns:minmax(0,1fr);padding:12px;gap:10px}
+ #tasksList .run-row{grid-template-columns:auto minmax(0,1fr)}
+ #tasksList .run-row .item-actions{grid-column:2}
  .run-row .item-actions,.run-row .view-result{justify-self:end}
  .run-heading{justify-content:space-between}
  #taskPanel,#taskForm,#taskForm .split,#dailyPanel{grid-template-columns:minmax(0,1fr)}
